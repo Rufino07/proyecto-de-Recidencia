@@ -5,7 +5,10 @@ import { reactive, ref } from 'vue'
 // CONFIGURACIÓN API
 // ============================================
 
-const API_URL = '/api'
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://easygoing-insight-production-e929.up.railway.app/api'
+    : '/api')
 
 
 // ============================================
