@@ -328,7 +328,7 @@ const cargando = ref(false)
 const cargandoLista = ref(false)
 
 const mensaje = ref('')
-
+const tipoMensaje = ref('exito')
 
 const formulario = ref({
   titulo: '',
