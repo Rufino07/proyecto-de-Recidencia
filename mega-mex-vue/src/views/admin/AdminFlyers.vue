@@ -626,19 +626,25 @@ const eliminarVolante = async (id) => {
 
 }
 
-
 // ============================================
 // MENSAJE
 // ============================================
 
-const mostrarMensaje = (texto) => {
+let temporizadorMensaje = null
 
+const mostrarMensaje = (texto, tipo = 'exito') => {
   mensaje.value = texto
+  tipoMensaje.value = tipo
 
-  setTimeout(() => {
+  // Evita que un mensaje anterior cierre la nueva notificación.
+  if (temporizadorMensaje) {
+    clearTimeout(temporizadorMensaje)
+  }
+
+  temporizadorMensaje = setTimeout(() => {
     mensaje.value = ''
+    temporizadorMensaje = null
   }, 3000)
-
 }
 
 </script>
@@ -1049,10 +1055,18 @@ const mostrarMensaje = (texto) => {
   bottom: 30px;
   padding: 16px 20px;
   border-radius: 12px;
-  background: #1e9d68;
   color: white;
   font-weight: bold;
   box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+/* Notificaciones según el resultado de la operación */
+.mensaje-exito {
+  background: #1e9d68;
+}
+
+.mensaje-error {
+  background: #dc3f3f;
 }
 
 .mensaje-enter-active,
