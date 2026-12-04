@@ -283,12 +283,20 @@
     <!-- MENSAJE -->
     <transition name="mensaje">
 
-      <div
-        v-if="mensaje"
-        class="mensaje"
-      >
-        ✅ {{ mensaje }}
-      </div>
+      
+
+<div
+  v-if="mensaje"
+  class="mensaje"
+  :style="{
+    backgroundColor: tipoMensaje === 'error' ? '#dc3f3f' : '#1e9d68',
+    color: '#ffffff'
+  }"
+>
+  {{ tipoMensaje === 'error' ? '❌' : '✅' }}
+  {{ mensaje }}
+</div>
+
 
     </transition>
 
@@ -358,7 +366,7 @@ const cargarVolantes = async () => {
 
     if (!datos.ok) {
 
-      mostrarMensaje('Error al cargar volantes')
+      mostrarMensaje('Error al cargar volantes', 'error')
 
       return
 
@@ -372,7 +380,7 @@ const cargarVolantes = async () => {
 
     console.error('Error cargando volantes:', err)
 
-    mostrarMensaje('No se pudo conectar con el servidor.')
+    mostrarMensaje('No se pudo conectar con el servidor.', 'error')
 
   }
 
@@ -441,7 +449,7 @@ const seleccionarImagen = (event) => {
 
   if (!archivo.type.startsWith('image/')) {
 
-    mostrarMensaje('Selecciona un archivo de imagen válido.')
+    mostrarMensaje('Selecciona un archivo de imagen válido.', 'error')
 
     return
 
@@ -468,7 +476,7 @@ const guardarVolante = async () => {
 
   if (!formulario.value.titulo.trim()) {
 
-    mostrarMensaje('El título es obligatorio.')
+    mostrarMensaje('El título es obligatorio.', 'error')
 
     return
 
@@ -511,7 +519,7 @@ const guardarVolante = async () => {
     // Sesión expirada
     if (respuesta.status === 401) {
 
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
 
       return
 
@@ -540,7 +548,7 @@ const guardarVolante = async () => {
 
     console.error('Error guardando volante:', err)
 
-    mostrarMensaje(err.message || 'Error al guardar')
+   mostrarMensaje(err.message || 'Error al guardar', 'error')
 
   }
 
@@ -597,7 +605,9 @@ const eliminarVolante = async (id) => {
     // Sesión expirada
     if (respuesta.status === 401) {
 
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+      
+mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
+
 
       return
 
@@ -620,7 +630,7 @@ const eliminarVolante = async (id) => {
 
     console.error('Error eliminando volante:', err)
 
-    mostrarMensaje(err.message || 'Error al eliminar')
+   mostrarMensaje(err.message || 'Error al eliminar', 'error')
 
   }
 
