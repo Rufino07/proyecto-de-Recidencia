@@ -263,12 +263,18 @@
     <!-- MENSAJE -->
     <transition name="mensaje">
 
-      <div
-        v-if="mensaje"
-        class="mensaje"
-      >
-        ✅ {{ mensaje }}
-      </div>
+      
+<div
+  v-if="mensaje"
+  class="mensaje"
+  :style="{
+    backgroundColor: tipoMensaje === 'error' ? '#dc3f3f' : '#1e9d68',
+    color: '#ffffff'
+  }"
+>
+  {{ tipoMensaje === 'error' ? '❌' : '✅' }}
+  {{ mensaje }}
+</div>
 
     </transition>
 
@@ -284,7 +290,11 @@ import { ref, onMounted } from 'vue'
 // CONFIGURACIÓN API
 // ============================================
 
-const API_URL = '/api'
+
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://easygoing-insight-production-e929.up.railway.app/api'
+    : '/api')
 
 
 // ============================================
@@ -299,7 +309,7 @@ const idEditando = ref(null)
 const cargando = ref(false)
 const cargandoLista = ref(false)
 const mensaje = ref('')
-
+const tipoMensaje = ref('exito')
 
 const form = ref({
   titulo: '',
@@ -327,7 +337,7 @@ const cargarPromociones = async () => {
     const datos = await respuesta.json()
 
     if (!datos.ok) {
-      mostrarMensaje('Error al cargar promociones')
+      mostrarMensaje('Error al cargar promociones', 'error')
       return
     }
 
@@ -335,7 +345,7 @@ const cargarPromociones = async () => {
 
   } catch (err) {
     console.error('Error cargando promociones:', err)
-    mostrarMensaje('No se pudo conectar con el servidor.')
+    mostrarMensaje('No se pudo conectar con el servidor.', 'error')
 
   } finally {
     cargandoLista.value = false
@@ -405,7 +415,7 @@ const seleccionarImagen = (event) => {
   if (!archivo) return
 
   if (!archivo.type.startsWith('image/')) {
-    mostrarMensaje('Selecciona un archivo de imagen válido.')
+   	mostrarMensaje('Selecciona un archivo de imagen válido.', 'error')
     return
   }
 
@@ -426,7 +436,7 @@ const seleccionarImagen = (event) => {
 const guardar = async () => {
 
   if (!form.value.titulo.trim()) {
-    mostrarMensaje('El título es obligatorio.')
+    mostrarMensaje('El título es obligatorio.', 'error')
     return
   }
 
@@ -467,7 +477,7 @@ const guardar = async () => {
 
     // Sesión expirada
     if (respuesta.status === 401) {
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
       return
     }
 
@@ -490,7 +500,8 @@ const guardar = async () => {
 
   } catch (err) {
     console.error('Error guardando promoción:', err)
-    mostrarMensaje(err.message || 'Error al guardar')
+    mostrarMensaje(err.message || 'Error al guardar', 'error')
+
 
   } finally {
     cargando.value = false
@@ -519,7 +530,7 @@ const eliminar = async (promo) => {
 
     // Sesión expirada
     if (respuesta.status === 401) {
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+     mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
       return
     }
 
@@ -530,15 +541,19 @@ const eliminar = async (promo) => {
       throw new Error(datos.mensaje || 'Error al eliminar')
     }
 
-    await cargarPromociones()
+    
 
-    mostrarMensaje('Promoción eliminada correctamente.')
+await cargarPromociones()
 
-  } catch (err) {
-    console.error('Error eliminando promoción:', err)
-    mostrarMensaje(err.message || 'Error al eliminar')
-  }
+mostrarMensaje('Promoción eliminada correctamente.')
+
+} catch (err) {
+  console.error('Error eliminando promoción:', err)
+  mostrarMensaje(err.message || 'Error al eliminar', 'error')
 }
+}
+
+
 
 
 // ============================================
@@ -554,11 +569,20 @@ const cerrar = () => {
 // MENSAJE
 // ============================================
 
-const mostrarMensaje = (texto) => {
-  mensaje.value = texto
+let temporizadorMensaje = null
 
-  setTimeout(() => {
+const mostrarMensaje = (texto, tipo = 'exito') => {
+  mensaje.value = texto
+  tipoMensaje.value = tipo
+
+  // Cancela el temporizador del mensaje anterior
+  if (temporizadorMensaje) {
+    clearTimeout(temporizadorMensaje)
+  }
+
+  temporizadorMensaje = setTimeout(() => {
     mensaje.value = ''
+    temporizadorMensaje = null
   }, 3000)
 }
 </script>
