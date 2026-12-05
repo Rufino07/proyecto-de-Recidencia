@@ -139,9 +139,19 @@
 
     <!-- MENSAJE -->
     <transition name="mensaje-flotante">
-      <div v-if="mensaje" class="mensaje-flotante">
-        ✅ {{ mensaje }}
-      </div>
+      
+<div
+  v-if="mensaje"
+  class="mensaje-flotante"
+  :style="{
+    backgroundColor: tipoMensaje === 'error' ? '#dc3f3f' : '#1e9d68',
+    color: '#ffffff'
+  }"
+>
+  {{ tipoMensaje === 'error' ? '❌' : '✅' }}
+  {{ mensaje }}
+</div>
+
     </transition>
 
   </section>
@@ -151,13 +161,18 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 
-const API_URL = '/api'
+
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://easygoing-insight-production-e929.up.railway.app/api'
+    : '/api')
+
 
 const mensajes = ref([])
 const filtro = ref('todos')
 const cargandoLista = ref(false)
 const mensaje = ref('')
-
+const tipoMensaje = ref('exito')
 
 // ============================================
 // COMPUTED
@@ -198,14 +213,14 @@ const cargarMensajes = async () => {
 
     // Sesión expirada
     if (respuesta.status === 401) {
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
       return
     }
 
     const datos = await respuesta.json()
 
     if (!datos.ok) {
-      mostrarMensaje('Error al cargar mensajes')
+      mostrarMensaje('Error al cargar mensajes', 'error')
       return
     }
 
@@ -213,7 +228,7 @@ const cargarMensajes = async () => {
 
   } catch (err) {
     console.error('Error cargando mensajes:', err)
-    mostrarMensaje('No se pudo conectar con el servidor.')
+   mostrarMensaje('No se pudo conectar con el servidor.', 'error')
   } finally {
     cargandoLista.value = false
   }
@@ -250,7 +265,7 @@ const toggleLeido = async (msg) => {
 
   } catch (err) {
     console.error('Error actualizando estado:', err)
-    mostrarMensaje(err.message || 'Error al actualizar')
+   mostrarMensaje(err.message || 'Error al actualizar', 'error')
   }
 }
 
@@ -292,7 +307,7 @@ const eliminarMensaje = async (msg) => {
 
   } catch (err) {
     console.error('Error eliminando:', err)
-    mostrarMensaje(err.message || 'Error al eliminar')
+    mostrarMensaje(err.message || 'Error al eliminar', 'error')
   }
 }
 
@@ -322,10 +337,21 @@ const formatearFecha = (fechaISO) => {
 // MENSAJE FLOTANTE
 // ============================================
 
-const mostrarMensaje = (texto) => {
+
+let temporizadorMensaje = null
+
+const mostrarMensaje = (texto, tipo = 'exito') => {
   mensaje.value = texto
-  setTimeout(() => {
+  tipoMensaje.value = tipo
+
+  // Cancela el temporizador del mensaje anterior
+  if (temporizadorMensaje) {
+    clearTimeout(temporizadorMensaje)
+  }
+
+  temporizadorMensaje = setTimeout(() => {
     mensaje.value = ''
+    temporizadorMensaje = null
   }, 3000)
 }
 
