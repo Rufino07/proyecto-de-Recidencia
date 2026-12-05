@@ -110,12 +110,19 @@
     <!-- MENSAJE -->
     <transition name="mensaje">
 
-      <div
-        v-if="mensaje"
-        class="mensaje"
-      >
-        ✅ {{ mensaje }}
-      </div>
+      
+<div
+  v-if="mensaje"
+  class="mensaje"
+  :style="{
+    backgroundColor: tipoMensaje === 'error' ? '#dc3f3f' : '#1e9d68',
+    color: '#ffffff'
+  }"
+>
+  {{ tipoMensaje === 'error' ? '❌' : '✅' }}
+  {{ mensaje }}
+</div>
+
 
     </transition>
 
@@ -132,7 +139,12 @@ import { ref, onMounted } from 'vue'
 // CONFIGURACIÓN API
 // ============================================
 
-const API_URL = '/api'
+
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://easygoing-insight-production-e929.up.railway.app/api'
+    : '/api')
+
 
 
 // ============================================
@@ -140,7 +152,7 @@ const API_URL = '/api'
 // ============================================
 
 const mensaje = ref('')
-
+const tipoMensaje = ref('exito')
 const cargando = ref(false)
 
 const cargandoLista = ref(false)
@@ -170,14 +182,20 @@ const cargarRedes = async () => {
 
     const datos = await respuesta.json()
 
-    if (datos.ok && datos.redes) {
+    
+if (!respuesta.ok || !datos.ok) {
+  throw new Error(
+    datos.mensaje || 'Error al cargar las redes sociales.'
+  )
+}
 
-      redes.value = {
-        facebook: datos.redes.facebook || '',
-        instagram: datos.redes.instagram || ''
-      }
+if (datos.redes) {
+  redes.value = {
+    facebook: datos.redes.facebook || '',
+    instagram: datos.redes.instagram || ''
+  }
+}
 
-    }
 
   }
 
@@ -185,7 +203,12 @@ const cargarRedes = async () => {
 
     console.error('Error cargando redes:', err)
 
-    mostrarMensaje('No se pudo conectar con el servidor.')
+   
+mostrarMensaje(
+  err.message || 'No se pudo conectar con el servidor.',
+  'error'
+)
+
 
   }
 
@@ -244,7 +267,7 @@ const guardarRedes = async () => {
     // Sesión expirada
     if (respuesta.status === 401) {
 
-      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.')
+      mostrarMensaje('Tu sesión expiró. Inicia sesión de nuevo.', 'error')
 
       return
 
@@ -265,7 +288,7 @@ const guardarRedes = async () => {
 
     console.error('Error guardando redes:', err)
 
-    mostrarMensaje(err.message || 'Error al guardar')
+    mostrarMensaje(err.message || 'Error al guardar', 'error')
 
   }
 
@@ -282,16 +305,22 @@ const guardarRedes = async () => {
 // MENSAJE
 // ============================================
 
-const mostrarMensaje = (texto) => {
 
+let temporizadorMensaje = null
+
+const mostrarMensaje = (texto, tipo = 'exito') => {
   mensaje.value = texto
+  tipoMensaje.value = tipo
 
-  setTimeout(() => {
+  // Cancela el temporizador anterior
+  if (temporizadorMensaje) {
+    clearTimeout(temporizadorMensaje)
+  }
 
+  temporizadorMensaje = setTimeout(() => {
     mensaje.value = ''
-
+    temporizadorMensaje = null
   }, 3000)
-
 }
 
 </script>
