@@ -657,7 +657,12 @@ import { ref, onMounted } from 'vue'
 // CONFIGURACIÓN API
 // ============================================
 
-const API_URL = '/api'
+
+const API_URL = import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://easygoing-insight-production-e929.up.railway.app/api'
+    : '/api')
+
 
 
 // ============================================
@@ -1138,19 +1143,20 @@ const eliminarProducto = async (id) => {
 // MENSAJE
 // ============================================
 
+let temporizadorMensaje = null
+
 const mostrarMensaje = (texto, tipo = 'exito') => {
-
   mensaje.value = texto
-
   tipoMensaje.value = tipo
 
+  if (temporizadorMensaje) {
+    clearTimeout(temporizadorMensaje)
+  }
 
-  setTimeout(() => {
-
+  temporizadorMensaje = setTimeout(() => {
     mensaje.value = ''
-
+    temporizadorMensaje = null
   }, 3000)
-
 }
 
 </script>
