@@ -1471,10 +1471,24 @@ const salir = async () => {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .admin-menu.abierto {
-    display: grid;
-    animation: admin-menu-slide 0.25s ease-out;
-  }
+  
+.admin-menu.abierto {
+  display: grid;
+  animation: admin-menu-slide 0.25s ease-out;
+  background: #10213a;
+  color: #ffffff;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.admin-menu.abierto .admin-menu-item {
+  color: #ffffff;
+}
+
+.admin-menu.abierto .admin-nav-seccion-titulo {
+  color: #b8c7dc;
+}
+
 
   @keyframes admin-menu-slide {
     from {
